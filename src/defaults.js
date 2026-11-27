@@ -1,6 +1,6 @@
 export const EXTENSION_NAME = 'ST-Immich-Gallery';
 export const SETTINGS_KEY = 'st_immich_gallery';
-export const VERSION = '1.1.0';
+export const VERSION = '1.1.1';
 
 export const DEFAULT_SERVER_URL = 'http://127.0.0.1:2284';
 
@@ -102,7 +102,7 @@ export function createDefaultSettings() {
             llm: {
                 baseUrl: 'http://host.docker.internal:11434',
                 apiKey: '',
-                model: 'qwen3.5:9b',
+                model: 'huihui_ai/qwen3.5-abliterated:9b',
                 systemPrompt: DEFAULT_SYSTEM_PROMPT,
                 temperature: 0.3,
                 maxTokens: 96,
