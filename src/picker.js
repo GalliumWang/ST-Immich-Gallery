@@ -359,7 +359,9 @@ export function createAssetPickerModal({
                         <span class="ig-sec-title">候选图片（点击即替换）<span id="ig-picker-count" class="ig-muted"></span></span>
                         <button type="button" class="ig-btn ig-btn-primary ig-btn-sm" id="ig-pk-go"><i class="fa-solid fa-magnifying-glass"></i> 刷新列表</button>
                     </div>
-                    <div class="ig-preview-grid ig-picker-grid" id="ig-picker-grid"></div>
+                    <div class="ig-preview-scroll">
+                        <div class="ig-preview-grid ig-picker-grid" id="ig-picker-grid"></div>
+                    </div>
                     <div class="ig-preview-foot" id="ig-picker-foot"></div>
                 </div>
             </div>

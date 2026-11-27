@@ -628,28 +628,47 @@
   font-size: 12px;
 }
 
-.ig-preview-head { margin-bottom: 8px; }
-.ig-preview-grid {
-  flex: 1;
+.ig-preview-head {
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+.ig-preview-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 2px;
+}
+.ig-preview-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  grid-auto-rows: max-content;
   gap: 8px;
-  align-content: start;
+  align-items: start;
 }
 .ig-prev-card {
   position: relative;
-  aspect-ratio: 3 / 4;
+  width: 100%;
   border-radius: 8px;
   overflow: hidden;
   background: #090d14;
   border: 2px solid transparent;
   cursor: pointer;
 }
+.ig-prev-card::before {
+  content: '';
+  display: block;
+  padding-top: 133.333%;
+}
 .ig-prev-card.ig-pinned { border-color: var(--ig-primary); }
-.ig-prev-card img {
+.ig-prev-card > img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
   object-fit: cover;
   display: block;
 }

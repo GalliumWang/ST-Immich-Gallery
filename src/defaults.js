@@ -1,6 +1,6 @@
 export const EXTENSION_NAME = 'ST-Immich-Gallery';
 export const SETTINGS_KEY = 'st_immich_gallery';
-export const VERSION = '1.1.1';
+export const VERSION = '1.1.2';
 
 export const DEFAULT_SERVER_URL = 'http://127.0.0.1:2284';
 

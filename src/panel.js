@@ -414,7 +414,9 @@ export function createGalleryPanel({
                         <span class="ig-sec-title">实时筛选结果预览 <span id="ig-preview-count" class="ig-muted"></span></span>
                         <button type="button" class="ig-btn ig-btn-primary ig-btn-sm" id="ig-btn-run-preview"><i class="fa-solid fa-magnifying-glass"></i> 刷新预览</button>
                     </div>
-                    <div class="ig-preview-grid" id="ig-preview-grid"></div>
+                    <div class="ig-preview-scroll">
+                        <div class="ig-preview-grid" id="ig-preview-grid"></div>
+                    </div>
                     <div class="ig-preview-foot" id="ig-preview-foot"></div>
                 </div>
             </div>
