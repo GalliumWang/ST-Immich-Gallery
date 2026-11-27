@@ -16,6 +16,7 @@ import {
     setEntryForMessage,
 } from './src/renderer.js';
 import { createGalleryPanel } from './src/panel.js';
+import { createAssetPickerModal } from './src/picker.js';
 
 let runtime = null;
 let hookTriggered = false;
@@ -170,6 +171,7 @@ function startRuntime() {
     const api = createImmichGalleryApi(() => settings.serverUrl);
 
     let panel = null;
+    let picker = null;
     let renderer = null;
 
     function updateSettings(patch) {
@@ -290,10 +292,49 @@ function startRuntime() {
         }
     }
 
+    async function replaceMessageAsset(mesId, asset, meta = {}) {
+        const ctx = getCtx();
+        const chat = ctx?.chat;
+        if (!Array.isArray(chat) || !asset) return;
+        let targetId = Number.isInteger(mesId) ? mesId : -1;
+        if (targetId < 0 || targetId >= chat.length) {
+            for (let i = chat.length - 1; i >= 0; i--) {
+                if (chat[i] && !chat[i].is_user && !chat[i].is_system) {
+                    targetId = i;
+                    break;
+                }
+            }
+        }
+        if (targetId < 0 || !chat[targetId]) return;
+
+        const msg = chat[targetId];
+        const entry = {
+            matched: true,
+            strategy: 'manual',
+            asset: deepClone(asset),
+            fallbackUrl: '/api/rp/fallback.svg',
+            reason: '',
+            effectiveQuery: meta?.effectiveQuery || '',
+            dynamicKeywords: '',
+            pickedAt: Date.now(),
+        };
+        setEntryForMessage(msg, entry, settings);
+        renderer.renderOne(targetId, entry);
+        try {
+            await ctx?.saveChat?.();
+        } catch (saveErr) {
+            console.warn(`[${EXTENSION_NAME}] saveChat failed:`, saveErr);
+        }
+        try {
+            globalThis.toastr?.success?.(`已更换本轮配图：${asset.originalFileName || asset.id}`, 'Immich 图库');
+        } catch {}
+    }
+
     renderer = createMediaRenderer({
         getSettings,
         onUpdateSettings: updateSettings,
         onRerollMessage: (mesId, overrideQuery) => pickAndAttachForMessage(mesId, { overrideQuery, force: true }),
+        onManualPickMessage: (mesId, currentEntry) => picker?.open({ mesId, currentEntry }),
         onPinAsset: (asset) => {
             updateSettings({ pinnedAsset: deepClone(asset), pickStrategy: 'pinned' });
             panel?.refresh();
@@ -314,6 +355,13 @@ function startRuntime() {
             }
         },
         onOpenPanel: () => panel?.open(),
+    });
+
+    picker = createAssetPickerModal({
+        api,
+        getSettings,
+        onSelectAsset: (mesId, asset, meta) => replaceMessageAsset(mesId, asset, meta),
+        onOpenLightbox: (entry) => renderer.openLightbox(entry),
     });
 
     panel = createGalleryPanel({
@@ -463,6 +511,7 @@ function startRuntime() {
                 mountObserver = null;
             }
             for (const fn of unsubs) fn();
+            picker?.dispose();
             panel.dispose();
             renderer.dispose();
             document.getElementById('ig-topbar-btn')?.remove();

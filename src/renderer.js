@@ -67,6 +67,7 @@ export function createMediaRenderer({
     getSettings,
     onUpdateSettings,
     onRerollMessage,
+    onManualPickMessage,
     onPinAsset,
     onDeleteMessageMedia,
     onOpenPanel,
@@ -205,6 +206,12 @@ export function createMediaRenderer({
             e.stopPropagation();
             if (entry.asset) openLightbox(entry);
         });
+        rootEl.querySelector('[data-ig-action="manual-pick"]')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (typeof onManualPickMessage === 'function') {
+                onManualPickMessage(mesId, entry);
+            }
+        });
         rootEl.querySelector('[data-ig-action="reroll"]')?.addEventListener('click', (e) => {
             e.stopPropagation();
             if (mesId !== null && mesId !== undefined) onRerollMessage(mesId, null);
@@ -233,13 +240,18 @@ export function createMediaRenderer({
         const q = (entry.effectiveQuery || '').trim();
         const titleHint = q
             ? `搜索词: ${q}`
-            : (entry.strategy === 'pinned' ? '固定图片' : (entry.asset ? formatDateShort(entry.asset.localDateTime || entry.asset.fileCreatedAt) : (entry.reason || '未命中')));
+            : (entry.strategy === 'manual'
+                ? `手动选图${entry.asset ? ` · ${formatDateShort(entry.asset.localDateTime || entry.asset.fileCreatedAt)}` : ''}`
+                : (entry.strategy === 'pinned'
+                    ? '固定图片'
+                    : (entry.asset ? formatDateShort(entry.asset.localDateTime || entry.asset.fileCreatedAt) : (entry.reason || '未命中'))));
         const hasAsset = Boolean(entry.matched && entry.asset);
         return `
             <div class="ig-card-bar">
                 <span class="ig-card-meta" title="${escapeHtml(titleHint)}">${escapeHtml(titleHint)}</span>
                 <div class="ig-card-actions">
                     ${hasAsset ? '<button type="button" class="ig-icon-btn" data-ig-action="zoom" title="放大预览 / 查看原帖"><i class="fa-solid fa-magnifying-glass-plus"></i></button>' : ''}
+                    <button type="button" class="ig-icon-btn ig-icon-pick" data-ig-action="manual-pick" title="手动筛选更换本轮图片"><i class="fa-solid fa-images"></i></button>
                     <button type="button" class="ig-icon-btn" data-ig-action="reroll" title="换一张 (Reroll)"><i class="fa-solid fa-dice"></i></button>
                     <button type="button" class="ig-icon-btn" data-ig-action="edit-query" title="修改本轮搜图词重搜"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
                     ${hasAsset ? '<button type="button" class="ig-icon-btn" data-ig-action="pin" title="设为固定图"><i class="fa-solid fa-thumbtack"></i></button>' : ''}
@@ -278,6 +290,8 @@ export function createMediaRenderer({
             </div>
         `;
 
+        container.classList.toggle('ig-bubble-top', settings.bubblePosition === 'top');
+        container.classList.toggle('ig-bubble-bottom', settings.bubblePosition !== 'top');
         if (settings.bubblePosition === 'top') {
             if (mesText.previousElementSibling !== container) {
                 mesText.before(container);

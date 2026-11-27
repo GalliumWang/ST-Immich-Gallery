@@ -68,6 +68,7 @@ export function createGalleryPanel({
     let statusBanner = { type: 'info', text: '' };
     let testInputText = '';
     let testResult = null;
+    let testExtractedExpanded = false;
     let llmModels = [];
 
     function notify(type, text) {
@@ -800,14 +801,24 @@ export function createGalleryPanel({
                             <button type="button" class="ig-btn ig-btn-primary ig-btn-xs" id="ig-btn-test-kw"><i class="fa-solid fa-play"></i> 测试正则 & 提词</button>
                         </div>
                         <textarea id="ig-test-input" rows="3" placeholder="粘贴一段示例 RP 回复文本（可包含 <think> 或状态栏）来测试提取与提词效果...">${esc(testInputText)}</textarea>
-                        ${testResult ? `
+                        ${testResult ? (() => {
+                            const fullText = testResult.extractedText || '';
+                            const fullLen = fullText.length;
+                            const needsFold = fullLen > 200;
+                            const displayText = (!needsFold || testExtractedExpanded) ? (fullText || '(空)') : `${fullText.slice(0, 200)}…`;
+                            return `
                             <div class="ig-test-out">
-                                <div><b>提取正文：</b><span class="ig-muted">${esc((testResult.extractedText || '').slice(0, 200))}</span></div>
+                                <div class="ig-test-extracted-head">
+                                    <b>提取正文（共 ${fullLen} 字${fullLen > 3000 ? ' · 发送模型时取末尾 3000 字' : ''}）：</b>
+                                    ${needsFold ? `<button type="button" class="ig-btn ig-btn-xs" id="ig-btn-toggle-extracted">${testExtractedExpanded ? '收起' : '展开完整正文'}</button>` : ''}
+                                </div>
+                                <div class="ig-test-extracted-body ${testExtractedExpanded ? 'ig-expanded' : ''}">${esc(displayText)}</div>
                                 <div><b>模型视觉词：</b><span class="c-all">${esc(testResult.dynamicKeywords || '(空)')}</span></div>
                                 <div><b>最终搜图词：</b><span class="c-any">${esc(testResult.effectiveQuery || '(空)')}</span> ${testResult.elapsedMs ? `<span class="ig-muted">(${testResult.elapsedMs}ms)</span>` : ''}</div>
                                 ${testResult.warning ? `<div class="c-warn">提示: ${esc(testResult.warning)}</div>` : ''}
                             </div>
-                        ` : ''}
+                            `;
+                        })() : ''}
                     </div>
                 </div>
             </div>
@@ -919,11 +930,16 @@ export function createGalleryPanel({
                     llm: curSd.llm,
                 });
                 testResult = { ...res, elapsedMs: Math.round(performance.now() - t0) };
+                testExtractedExpanded = false;
                 notify(res.ok ? 'ok' : 'error', res.ok ? `提词成功 (${testResult.elapsedMs}ms)` : (res.warning || '提词未返回结果'));
                 renderBody();
             } catch (err) {
                 notify('error', `提词测试失败: ${err.message}`);
             }
+        });
+        body.querySelector('#ig-btn-toggle-extracted')?.addEventListener('click', () => {
+            testExtractedExpanded = !testExtractedExpanded;
+            renderBody();
         });
     }
 
@@ -966,8 +982,8 @@ export function createGalleryPanel({
                         <div class="ig-field">
                             <label>气泡内嵌位置</label>
                             <select id="ig-d-bpos">
-                                <option value="bottom" ${s.bubblePosition === 'bottom' ? 'selected' : ''}>回复正文下方</option>
-                                <option value="top" ${s.bubblePosition === 'top' ? 'selected' : ''}>回复正文上方</option>
+                                <option value="top" ${s.bubblePosition === 'top' ? 'selected' : ''}>回复正文上方（头部，默认）</option>
+                                <option value="bottom" ${s.bubblePosition === 'bottom' ? 'selected' : ''}>回复正文下方（尾部）</option>
                             </select>
                         </div>
                         <div class="ig-field">

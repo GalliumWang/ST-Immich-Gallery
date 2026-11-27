@@ -35,8 +35,14 @@
 }
 
 .ig-bubble-container {
-  margin: 10px 0 6px;
+  margin: 6px 0 10px;
   max-width: 100%;
+}
+.ig-bubble-container.ig-bubble-top {
+  margin: 4px 0 10px;
+}
+.ig-bubble-container.ig-bubble-bottom {
+  margin: 10px 0 6px;
 }
 .ig-card {
   display: inline-flex;
@@ -161,6 +167,11 @@
   background: rgba(79, 124, 255, 0.28);
   border-color: rgba(79, 124, 255, 0.55);
   color: #fff;
+}
+.ig-icon-btn.ig-icon-pick:hover {
+  background: rgba(16, 185, 129, 0.25);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #6ee7b7;
 }
 .ig-icon-btn.ig-icon-danger:hover {
   background: rgba(239, 68, 68, 0.25);
@@ -708,8 +719,45 @@
   border: 1px solid var(--ig-border);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   font-size: 12px;
+}
+.ig-test-extracted-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ig-test-extracted-body {
+  color: var(--ig-muted);
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.45;
+}
+.ig-test-extracted-body.ig-expanded {
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 6px 8px;
+  background: #101726;
+  border: 1px solid rgba(42, 53, 75, 0.7);
+  border-radius: 6px;
+}
+
+.ig-picker-backdrop {
+  z-index: 10010;
+}
+.ig-picker-tag {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #93c5fd;
+  background: rgba(79, 124, 255, 0.16);
+  border: 1px solid rgba(79, 124, 255, 0.35);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.ig-picker-overlay {
+  gap: 6px;
 }
 
 .ig-prof-list { display: flex; flex-direction: column; gap: 6px; }

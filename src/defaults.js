@@ -1,6 +1,6 @@
 export const EXTENSION_NAME = 'ST-Immich-Gallery';
 export const SETTINGS_KEY = 'st_immich_gallery';
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 
 export const DEFAULT_SERVER_URL = 'http://127.0.0.1:2284';
 
@@ -71,7 +71,7 @@ export function createDefaultSettings() {
 
         // Display & playback
         displayMode: 'bubble', // 'bubble' | 'floating'
-        bubblePosition: 'bottom', // 'bottom' | 'top'
+        bubblePosition: 'top', // 'top' | 'bottom'
         bubbleMaxHeight: 420,
         imageQuality: 'preview', // 'preview' | 'original'
         videoAutoplay: true,
