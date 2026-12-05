@@ -766,7 +766,7 @@ export function createGalleryPanel({
                             </div>
                             <div class="ig-field">
                                 <label>模型名称</label>
-                                <input type="text" id="ig-llm-model" list="ig-llm-datalist" value="${esc(llm.model)}" placeholder="huihui_ai/qwen3.5-abliterated:9b" />
+                                <input type="text" id="ig-llm-model" list="ig-llm-datalist" value="${esc(llm.model)}" placeholder="hf.co/mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF:Q4_K_M" />
                                 <datalist id="ig-llm-datalist">${llmModels.map((m) => `<option value="${esc(m)}"></option>`).join('')}</datalist>
                             </div>
                             <div class="ig-field">
@@ -881,7 +881,7 @@ export function createGalleryPanel({
         body.querySelector('#ig-llm-preset-ollama')?.addEventListener('click', () => {
             patchSd((x) => {
                 x.llm.baseUrl = 'http://host.docker.internal:11434';
-                x.llm.model = 'huihui_ai/qwen3.5-abliterated:9b';
+                x.llm.model = 'hf.co/mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF:Q4_K_M';
                 x.llm.apiKey = '';
                 x.llm.keepAlive = '1h';
                 x.llm.disableThinking = true;
