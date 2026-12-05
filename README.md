@@ -35,7 +35,7 @@
 - 动态提取链路：
   1. 先按可配置的排除正则（默认过滤 `<think>`、`<thinking>`、代码块）清洗回复；
   2. 可选正文提取正则截取画面描述段落；
-  3. 通过 `2284` 后端统一代理调用本地 Ollama（默认 `hf.co/mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF:Q8_0`，支持关闭思考模式与自定义 `keep_alive`）或任意 OpenAI 兼容接口提炼简洁的视觉检索词；
+  3. 通过 `2284` 后端统一代理调用本地 Ollama（默认 `hf.co/mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF:Q4_K_M`，支持关闭思考模式与自定义 `keep_alive`）或任意 OpenAI 兼容接口提炼简洁的视觉检索词；
   4. 支持与**固定底词（前缀 / 后缀）**拼接，稳定控制人物外观、画风或主集合。
 
 ### 4. 双展示模式、单轮手动换图与全媒体支持
