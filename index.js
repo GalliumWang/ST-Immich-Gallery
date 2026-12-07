@@ -1,5 +1,5 @@
 // ST-Immich-Gallery — TauriTavern / SillyTavern RP Gallery Extension
-// Connects to local Immich Advanced Search backend (port 2284) + local Ollama (hf.co/mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF:Q4_K_M).
+// Connects to local Immich Advanced Search backend (port 2284) + local Splash (qwen4-35b-a3b).
 
 import {
     EXTENSION_NAME,
@@ -143,7 +143,7 @@ function mountExtensionSettings({ getSettings, onUpdateSettings, onOpenPanel }) 
                     </button>
                 </div>
                 <div class="ig-muted ig-mt-sm">
-                    对接 2284 强化搜索后端与本地 Ollama (hf.co/mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF:Q4_K_M)，支持三态标签、AI 动态正文语义搜、第 1 张 / 前 N 随机 / 固定图与双展示模式。
+                    对接 2284 强化搜索后端与本地 Splash (qwen4-35b-a3b)，支持三态标签、AI 动态正文语义搜、第 1 张 / 前 N 随机 / 固定图与双展示模式。
                 </div>
             </div>
         </div>

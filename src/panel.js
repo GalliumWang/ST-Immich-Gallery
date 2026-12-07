@@ -754,7 +754,7 @@ export function createGalleryPanel({
                         <div class="ig-row-between">
                             <span class="ig-sub-title">第三步：提词模型设置（统一经 2284 后端代理调用）</span>
                             <div class="ig-row">
-                                <button type="button" class="ig-btn ig-btn-xs" id="ig-llm-preset-ollama">填本地 Ollama</button>
+                                <button type="button" class="ig-btn ig-btn-xs" id="ig-llm-preset-splash">填本地 Splash (Qwen4)</button>
                                 <button type="button" class="ig-btn ig-btn-xs" id="ig-llm-preset-omni">填 OmniRoute</button>
                                 <button type="button" class="ig-btn ig-btn-xs" id="ig-llm-check"><i class="fa-solid fa-plug"></i> 检测连接</button>
                             </div>
@@ -762,15 +762,15 @@ export function createGalleryPanel({
                         <div class="ig-grid-2 ig-mt-sm">
                             <div class="ig-field">
                                 <label>模型服务地址（从 2284 容器视角访问）</label>
-                                <input type="text" id="ig-llm-url" value="${esc(llm.baseUrl)}" placeholder="http://host.docker.internal:11434" />
+                                <input type="text" id="ig-llm-url" value="${esc(llm.baseUrl)}" placeholder="http://host.docker.internal:8000/v1" />
                             </div>
                             <div class="ig-field">
                                 <label>模型名称</label>
-                                <input type="text" id="ig-llm-model" list="ig-llm-datalist" value="${esc(llm.model)}" placeholder="hf.co/mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF:Q4_K_M" />
+                                <input type="text" id="ig-llm-model" list="ig-llm-datalist" value="${esc(llm.model)}" placeholder="qwen4-35b-a3b" />
                                 <datalist id="ig-llm-datalist">${llmModels.map((m) => `<option value="${esc(m)}"></option>`).join('')}</datalist>
                             </div>
                             <div class="ig-field">
-                                <label>API Key（本地 Ollama 留空即可）</label>
+                                <label>API Key（本地 Splash / Ollama 留空即可）</label>
                                 <input type="password" id="ig-llm-key" value="${esc(llm.apiKey)}" placeholder="可选" />
                             </div>
                             <div class="ig-row">
@@ -786,7 +786,7 @@ export function createGalleryPanel({
                         </div>
                         <label class="ig-check ig-mt-sm">
                             <input type="checkbox" id="ig-llm-nothink" ${llm.disableThinking !== false ? 'checked' : ''} />
-                            关闭思考模式（<code>think: false</code>，确保直接输出视觉词）
+                            关闭思考模式（Splash 传 <code>reasoning_effort: none</code> / Ollama 传 <code>think: false</code>，确保直接输出视觉词）
                         </label>
                         <div class="ig-field ig-mt-sm">
                             <div class="ig-row-between">
@@ -878,10 +878,10 @@ export function createGalleryPanel({
                 x.excludeRegexes = [...DEFAULT_EXCLUDE_REGEXES];
             }, true);
         });
-        body.querySelector('#ig-llm-preset-ollama')?.addEventListener('click', () => {
+        body.querySelector('#ig-llm-preset-splash')?.addEventListener('click', () => {
             patchSd((x) => {
-                x.llm.baseUrl = 'http://host.docker.internal:11434';
-                x.llm.model = 'hf.co/mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF:Q4_K_M';
+                x.llm.baseUrl = 'http://host.docker.internal:8000/v1';
+                x.llm.model = 'qwen4-35b-a3b';
                 x.llm.apiKey = '';
                 x.llm.keepAlive = '1h';
                 x.llm.disableThinking = true;

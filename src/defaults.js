@@ -1,6 +1,6 @@
 export const EXTENSION_NAME = 'ST-Immich-Gallery';
 export const SETTINGS_KEY = 'st_immich_gallery';
-export const VERSION = '1.1.5';
+export const VERSION = '1.1.6';
 
 export const DEFAULT_SERVER_URL = 'http://127.0.0.1:2284';
 
@@ -100,9 +100,9 @@ export function createDefaultSettings() {
             baseKeywords: '',
             basePosition: 'prefix', // 'prefix' | 'suffix'
             llm: {
-                baseUrl: 'http://host.docker.internal:11434',
+                baseUrl: 'http://host.docker.internal:8000/v1',
                 apiKey: '',
-                model: 'hf.co/mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF:Q4_K_M',
+                model: 'qwen4-35b-a3b',
                 systemPrompt: DEFAULT_SYSTEM_PROMPT,
                 temperature: 0.3,
                 maxTokens: 96,
