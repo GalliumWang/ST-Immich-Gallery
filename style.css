@@ -14,22 +14,17 @@
   --ig-warn: #f59e0b;
 }
 
-.ig-topbar-drawer #ig-topbar-icon {
-  position: relative;
-}
-.ig-topbar-dot {
-  position: absolute;
-  right: 2px;
-  bottom: 2px;
+.ig-menu-dot {
+  margin-left: auto;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: #64748b;
-  border: 1.5px solid #111827;
+  flex-shrink: 0;
   pointer-events: none;
   transition: background 0.15s ease, box-shadow 0.15s ease;
 }
-.ig-topbar-dot.ig-dot-on {
+.ig-menu-dot.ig-dot-on {
   background: #10b981;
   box-shadow: 0 0 6px rgba(16, 185, 129, 0.85);
 }

@@ -1022,10 +1022,6 @@ export function createGalleryPanel({
                         <input type="text" id="ig-d-server" value="${esc(s.serverUrl)}" placeholder="${esc(DEFAULT_SERVER_URL)}" />
                         <button type="button" class="ig-btn ig-btn-sm" id="ig-btn-test-server">测试连接</button>
                     </div>
-                    <label class="ig-check ig-mt-sm">
-                        <input type="checkbox" id="ig-d-topbar" ${s.showTopBarButton !== false ? 'checked' : ''} />
-                        在酒馆顶部导航栏显示快捷入口图标
-                    </label>
                 </div>
             </div>
         `;
@@ -1081,7 +1077,6 @@ export function createGalleryPanel({
             onUpdateSettings({ serverUrl: e.target.value.trim() || DEFAULT_SERVER_URL });
             metaCache = null;
         });
-        body.querySelector('#ig-d-topbar')?.addEventListener('change', (e) => onUpdateSettings({ showTopBarButton: e.target.checked }));
         body.querySelector('#ig-btn-test-server')?.addEventListener('click', () => loadServerData({ force: true }));
     }
 

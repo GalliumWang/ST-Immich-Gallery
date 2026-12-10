@@ -66,7 +66,6 @@ export function createDefaultQuery() {
 export function createDefaultSettings() {
     return {
         enabled: false,
-        showTopBarButton: true,
         serverUrl: DEFAULT_SERVER_URL,
 
         // Display & playback

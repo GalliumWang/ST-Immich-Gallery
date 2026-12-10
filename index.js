@@ -47,15 +47,19 @@ function saveSettings(next) {
     }
 }
 
-function syncTopBarVisuals(settings, isOpen) {
-    const btn = document.getElementById('ig-topbar-btn');
-    const icon = document.getElementById('ig-topbar-icon');
-    const dot = document.getElementById('ig-topbar-dot');
-    if (btn) btn.classList.toggle('ig-topbar-open', Boolean(isOpen));
-    if (icon) {
-        icon.classList.toggle('openIcon', Boolean(isOpen));
-        icon.classList.toggle('closedIcon', !isOpen);
-        icon.title = `Immich RP 图库（${settings.enabled ? '已开启' : '已关闭'} · 点击打开，右键快捷开关）`;
+function hideExtensionsMenu() {
+    const menu = document.getElementById('extensionsMenu');
+    if (menu && menu.style && menu.style.display && menu.style.display !== 'none') {
+        menu.style.display = 'none';
+    }
+}
+
+function syncMenuVisuals(settings, isOpen) {
+    const item = document.getElementById('ig-ext-menu-item');
+    const dot = document.getElementById('ig-menu-dot');
+    if (item) {
+        item.classList.toggle('ig-menu-open', Boolean(isOpen));
+        item.title = `Immich 图库（${settings.enabled ? '已开启' : '已关闭'} · 点击打开，右键快捷开关）`;
     }
     if (dot) {
         dot.classList.toggle('ig-dot-on', Boolean(settings.enabled));
@@ -64,52 +68,60 @@ function syncTopBarVisuals(settings, isOpen) {
     if (extToggle) extToggle.checked = Boolean(settings.enabled);
 }
 
-function mountTopBarButton({ getSettings, onTogglePanel, onQuickToggleEnabled }) {
+function mountExtensionsMenuItem({ getSettings, onTogglePanel, onQuickToggleEnabled }) {
     if (typeof document === 'undefined') return true;
     const settings = getSettings();
-    const existing = document.getElementById('ig-topbar-btn');
+    // Clean up any legacy topbar icon from earlier versions
+    document.getElementById('ig-topbar-btn')?.remove();
 
-    if (settings.showTopBarButton === false) {
-        existing?.remove();
-        return true;
-    }
+    const existing = document.getElementById('ig-ext-menu-item');
     if (existing) {
-        syncTopBarVisuals(settings, false);
+        syncMenuVisuals(settings, false);
         return true;
     }
 
-    const holder = document.getElementById('top-settings-holder') || document.getElementById('top-bar');
-    if (!holder) return false;
+    const menu = document.getElementById('extensionsMenu');
+    if (!menu) return false;
 
-    const drawer = document.createElement('div');
-    drawer.id = 'ig-topbar-btn';
-    drawer.className = 'drawer ig-topbar-drawer';
-    drawer.innerHTML = `
-        <div class="drawer-toggle drawer-header">
-            <div id="ig-topbar-icon" class="drawer-icon fa-solid fa-images fa-fw closedIcon" role="button" tabindex="0" aria-label="Immich RP 图库">
-                <span id="ig-topbar-dot" class="ig-topbar-dot"></span>
-            </div>
-        </div>
-    `;
+    const item = document.createElement('div');
+    item.id = 'ig-ext-menu-item';
+    item.className = 'list-group-item flex-container flexGap5';
+    item.tabIndex = 0;
+    item.setAttribute('role', 'button');
 
-    drawer.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
+    const icon = document.createElement('i');
+    icon.className = 'fa-solid fa-images';
+    icon.setAttribute('aria-hidden', 'true');
+
+    const label = document.createElement('span');
+    label.textContent = 'Immich 图库';
+
+    const dot = document.createElement('span');
+    dot.id = 'ig-menu-dot';
+    dot.className = 'ig-menu-dot';
+    dot.setAttribute('aria-hidden', 'true');
+
+    item.append(icon, label, dot);
+
+    item.addEventListener('click', () => {
+        hideExtensionsMenu();
         onTogglePanel();
     });
-    drawer.addEventListener('contextmenu', (e) => {
+    item.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            hideExtensionsMenu();
+            onTogglePanel();
+        }
+    });
+    item.addEventListener('contextmenu', (e) => {
         e.preventDefault();
         e.stopPropagation();
         onQuickToggleEnabled();
     });
 
-    const rightNav = document.getElementById('rightNavHolder');
-    if (rightNav && rightNav.parentElement === holder) {
-        rightNav.after(drawer);
-    } else {
-        holder.appendChild(drawer);
-    }
-    syncTopBarVisuals(settings, false);
+    menu.append(item);
+    syncMenuVisuals(settings, false);
     return true;
 }
 
@@ -184,8 +196,8 @@ function startRuntime() {
 
         settings = mergeWithDefaults({ ...settings, ...patch });
         saveSettings(settings);
-        syncTopBarVisuals(settings, panel?.isOpen?.() || false);
-        mountTopBarButton({
+        syncMenuVisuals(settings, panel?.isOpen?.() || false);
+        mountExtensionsMenuItem({
             getSettings,
             onTogglePanel: () => panel?.toggle(),
             onQuickToggleEnabled: () => updateSettings({ enabled: !settings.enabled }),
@@ -383,12 +395,12 @@ function startRuntime() {
             throw new Error('当前聊天中没有角色回复消息');
         },
         onOpenLightbox: (entry) => renderer.openLightbox(entry),
-        onOpenChange: (isOpen) => syncTopBarVisuals(settings, isOpen),
+        onOpenChange: (isOpen) => syncMenuVisuals(settings, isOpen),
     });
 
     let mountObserver = null;
     const tryMountHosts = () => {
-        const ok1 = mountTopBarButton({
+        const ok1 = mountExtensionsMenuItem({
             getSettings,
             onTogglePanel: () => panel.toggle(),
             onQuickToggleEnabled: () => updateSettings({ enabled: !settings.enabled }),
@@ -405,7 +417,7 @@ function startRuntime() {
     };
 
     tryMountHosts();
-    if (typeof MutationObserver === 'function' && document.body && (!document.getElementById('ig-ext-settings') || !document.getElementById('ig-topbar-btn'))) {
+    if (typeof MutationObserver === 'function' && document.body && (!document.getElementById('ig-ext-settings') || !document.getElementById('ig-ext-menu-item'))) {
         mountObserver = new MutationObserver(() => tryMountHosts());
         mountObserver.observe(document.body, { childList: true, subtree: true });
     }
@@ -514,6 +526,7 @@ function startRuntime() {
             picker?.dispose();
             panel.dispose();
             renderer.dispose();
+            document.getElementById('ig-ext-menu-item')?.remove();
             document.getElementById('ig-topbar-btn')?.remove();
             document.getElementById('ig-ext-settings')?.remove();
             delete globalThis.STImmichGallery;
